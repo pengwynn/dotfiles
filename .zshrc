@@ -2,6 +2,7 @@ typeset -U path PATH
 
 path=(
   /opt/homebrew/opt/sqlite/bin
+  /opt/homebrew/opt/curl/bin
   $HOME/.cargo/bin
   $HOME/bin
   /opt/homebrew/bin
@@ -39,6 +40,7 @@ for config_file in $ZSH/**/*.zsh; do
   [[ -f "$config_file" ]] && source "$config_file"
 done
 
+export ASDF_GOLANG_MOD_VERSION_ENABLED=true
 if [[ -f "$HOME/.asdf/asdf.sh" ]]; then
   . "$HOME/.asdf/asdf.sh"
   asdf_completion_dir=${ASDF_DIR:-$HOME/.asdf}/completions
