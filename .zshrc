@@ -107,7 +107,19 @@ if [[ $- == *i* ]]; then
     source "$ZSH_AUTOSUGGEST_PATH"
   fi
 
-  fastfetch
+  [[ "${TERM_PROGRAM:l}" != "rex" ]] && fastfetch
 fi
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/wynn/.local/bin:$PATH"
+
+# pnpm
+export PNPM_HOME="/Users/wynn/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
