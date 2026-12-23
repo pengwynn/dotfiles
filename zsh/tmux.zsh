@@ -24,12 +24,12 @@ function ssh() {
 
     # unset variable so new panes don't continue ssh-ing to this server
     tmux setenv -u $session_variable_name
+
+    # rename title back
+    tmux rename-window zsh
   else
     /usr/bin/ssh $*
   fi
-
-  # rename title back
-  tmux rename-window zsh
 }
 
 
