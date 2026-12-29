@@ -49,7 +49,7 @@ tools() {
   PATH="$(mise bin-paths 2>/dev/null | paste -sd: -):$PATH"
 
   if command -v nvim >/dev/null; then
-    nvim --headless "+Lazy! install" +qa 2>&1 | tail -3 || true
+    nvim --headless "+Lazy! install" +qa || echo "nvim plugin install failed; run nvim once to see why" >&2
   fi
 
   if [ "$PROFILE" = mac ]; then
