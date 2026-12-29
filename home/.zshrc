@@ -73,11 +73,21 @@ bindkey '^[^[[D' backward-word
 bindkey '^[^[[C' forward-word
 bindkey '^[[3~' delete-char
 
-# Prompt: dir, git branch, and a red/green arrow for the last exit status.
+# Prompt (two lines, pure-style): dir, git branch with * when dirty, then an arrow
+# that is magenta normally and red after a failed command.
 autoload -Uz vcs_info
-precmd() { vcs_info }
-zstyle ':vcs_info:git:*' formats ' %F{8}%b%f'
-PROMPT='%F{4}%~%f${vcs_info_msg_0_} %(?.%F{5}.%F{1})❯%f '
+precmd() {
+  vcs_info
+  [[ -n $_prompt_seen ]] && print   # blank line between prompts
+  _prompt_seen=1
+}
+zstyle ':vcs_info:*' enable git
+zstyle ':vcs_info:git:*' check-for-changes true
+zstyle ':vcs_info:git:*' unstagedstr '*'
+zstyle ':vcs_info:git:*' stagedstr '*'
+zstyle ':vcs_info:git:*' formats ' %F{242}%b%u%c%f'
+PROMPT='%F{4}%~%f${vcs_info_msg_0_}
+%(?.%F{5}.%F{1})❯%f '
 
 # Tools, only if installed
 [[ -s ~/.config/tinted-theming/tinted-shell/profile_helper.sh ]] && source ~/.config/tinted-theming/tinted-shell/profile_helper.sh
