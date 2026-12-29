@@ -1,0 +1,53 @@
+[user]
+	name = Wynn Netherland
+	email = wynn.netherland@gmail.com
+
+[init]
+	defaultBranch = main
+
+[push]
+	default = simple
+	autoSetupRemote = true
+
+[pull]
+	ff = only
+
+[fetch]
+	prune = true
+
+[rebase]
+	autosquash = true
+
+[merge]
+	conflictstyle = zdiff3
+
+[diff]
+	tool = nvimdiff
+
+[difftool]
+	prompt = false
+
+[credential "https://github.com"]
+	helper = !gh auth git-credential
+
+[github]
+	user = pengwynn
+
+[alias]
+	co = checkout
+	hash = rev-parse --short HEAD
+	lol = log --graph --decorate --pretty=oneline --abbrev-commit
+	lola = log --graph --decorate --pretty=oneline --abbrev-commit --all
+	unstage = reset HEAD --
+	untracked = ls-files --others --exclude-standard
+	up = !git remote update -p && git merge --ff-only @{u}
+	wdiff = diff --color-words
+	ri = rebase -i --autosquash
+	fix = commit --fixup
+	exclude = "!f() { mkdir -p .git/info && printf '%s\\n' \"$@\" >> .git/info/exclude; }; f"
+	sweep = "!git branch --merged | grep -vE '^\\*|^\\s*(main|master)$' | xargs -n1 git branch -d"
+
+# Machine-specific settings (signing key, work email, credential helpers).
+# Silently ignored if the file doesn't exist.
+[include]
+	path = ~/.config/git/local

@@ -1,0 +1,8 @@
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+.env
+.scratch
+.localrc
+**/.claude/settings.local.json

@@ -1,0 +1,63 @@
+#!/bin/sh
+# Symlink home/ into $HOME, then bootstrap tools. Safe to re-run.
+# Usage: ./install [link|tools]     PROFILE=mac|omarchy|server to override detection
+set -eu
+
+REPO=$(cd "$(dirname "$0")" && pwd)
+
+if [ -z "${PROFILE:-}" ]; then
+  if [ "$(uname)" = Darwin ]; then PROFILE=mac
+  elif [ -d "$HOME/.local/share/omarchy" ]; then PROFILE=omarchy
+  else PROFILE=server; fi
+fi
+
+# Files this profile should not link (paths relative to home/).
+skip() {
+  case "$PROFILE:$1" in
+    omarchy:.config/nvim/init.lua|omarchy:.config/nvim/lazy-lock.json|omarchy:.config/nvim/lazyvim.json) return 0 ;;
+    omarchy:.config/nvim/lua/config/lazy.lua|omarchy:.config/nvim/lua/plugins/colorscheme.lua) return 0 ;;
+    server:.config/nvim/lua/plugins/blood.lua|server:.config/nvim/lua/plugins/rex-navigator.lua) return 0 ;;
+    server:.config/rex/*|server:.config/mise/conf.d/ruby.toml) return 0 ;;
+    mac:*) return 1 ;;
+    *:.config/karabiner/*|*:.hammerspoon/*) return 0 ;;
+  esac
+  return 1
+}
+
+link() {
+  stamp=$(date +%Y%m%d%H%M%S)
+  (cd "$REPO/home" && find . -type f | sed 's|^\./||' | sort) | while read -r rel; do
+    skip "$rel" && continue
+    src="$REPO/home/$rel"; dest="$HOME/$rel"
+    [ "$(readlink "$dest" 2>/dev/null)" = "$src" ] && continue
+    mkdir -p "$(dirname "$dest")"
+    if [ -e "$dest" ] || [ -L "$dest" ]; then mv "$dest" "$dest.bak.$stamp"; echo "backed up $dest"; fi
+    ln -s "$src" "$dest"; echo "linked $rel"
+  done
+}
+
+tools() {
+  export PATH="$HOME/.local/bin:$PATH"
+  command -v mise >/dev/null || curl -fsSL https://mise.run | sh
+  mise install --yes
+  PATH="$(mise bin-paths 2>/dev/null | paste -sd: -):$PATH"
+
+  if command -v nvim >/dev/null; then
+    nvim --headless "+Lazy! install" +qa 2>&1 | tail -3 || true
+  fi
+
+  if [ "$PROFILE" = mac ]; then
+    t="$HOME/.config/tinted-theming/tinted-shell"
+    [ -d "$t" ] || git clone --depth 1 https://github.com/tinted-theming/tinted-shell "$t"
+    nav="$HOME/.local/share/nvim/lazy/rex-navigator.nvim/rex/rex-navigator.lua"
+    [ -f "$nav" ] && ln -sfn "$nav" "$HOME/.config/rex/rex-navigator.lua"
+  fi
+}
+
+echo "profile: $PROFILE"
+case "${1:-all}" in
+  link)  link ;;
+  tools) tools ;;
+  all)   link; tools ;;
+  *)     echo "usage: $0 [link|tools]" >&2; exit 1 ;;
+esac

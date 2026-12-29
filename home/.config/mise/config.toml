@@ -1,0 +1,12 @@
+[tools]
+neovim = "latest"
+tree-sitter = "latest"
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+gh = "latest"
+fastfetch = "latest"
+node = "lts"
+python = "latest"
+go = "latest"
+rust = "stable"
