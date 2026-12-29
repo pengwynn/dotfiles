@@ -1,5 +1,5 @@
 [tools]
-neovim = "latest"
+"aqua:neovim/neovim" = "latest"
 tree-sitter = "latest"
 ripgrep = "latest"
 fd = "latest"
