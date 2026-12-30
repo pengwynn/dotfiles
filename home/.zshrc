@@ -56,8 +56,17 @@ g() {
   fi
 }
 
+# mise completion: generated once into a cache dir (and again when mise updates),
+# so there is no per-shell cost.
+_mise_comp=${XDG_CACHE_HOME:-~/.cache}/zsh/_mise
+if (( $+commands[mise] )) && [[ ! -s $_mise_comp || $commands[mise] -nt $_mise_comp ]]; then
+  mkdir -p ${_mise_comp:h} && mise completion zsh >| $_mise_comp
+fi
+fpath=(${_mise_comp:h} $fpath)
+
 # Completion (-C skips the security audit; run `compinit` by hand after installing completions)
 autoload -Uz compinit && compinit -C
+(( $+commands[mise] )) && { autoload -Uz _mise; compdef _mise mise }
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 zstyle ':completion:*' insert-tab pending
 compdef g=git
